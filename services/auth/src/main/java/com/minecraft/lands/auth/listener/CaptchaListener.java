@@ -27,7 +27,7 @@ import static com.minecraft.lands.core.util.list.bukkit.BukkitUtil.updateLevelBa
 
 public class CaptchaListener implements Listener {
 
-    private final List<String> AUTH_COMMANDS = Arrays.asList("/login", "/logar", "/register", "/registrar");
+    private final List<String> AUTH_COMMANDS = Arrays.asList("/login", "/logar", "/register", "/registrar", "/l ", "/r ", "/l", "/r");
 
     @EventHandler(priority = EventPriority.LOW)
     public void command(PlayerCommandPreprocessEvent event) {
@@ -43,8 +43,7 @@ public class CaptchaListener implements Listener {
 
         if (isNotAuthCommand) {
             event.setCancelled(true);
-
-            player.sendMessage("§4§lAVISO §cVocê não pode usar outros comandos.");
+            player.sendMessage("§4§lAVISO §cVocê precisa se autenticar primeiro. Use §e/login <senha> §cou §e/register <senha> <confirmar>§c.");
         }
     }
 

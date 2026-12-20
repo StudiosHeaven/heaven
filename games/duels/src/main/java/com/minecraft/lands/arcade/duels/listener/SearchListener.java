@@ -33,7 +33,7 @@ public class SearchListener implements Listener {
             UUID id = event.getUniqueId();
 
             // Buscando dados da rota
-            RouteContext route = routeData.read(id);
+            RouteContext route = routeData.of(id);
 
             if (route == null || !route.isValidArcade()) {
                 event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Constant.INVALID_ROUTE_MESSAGE);

@@ -58,13 +58,19 @@ public class ArcadeCommands implements CommandInheritor {
             }
 
             sender.send("");
-        } else
-            new ArcadeInfoMenu(context.getPlayer()).handle();
+            return;
+        }
+        ArcadeHolder holder = BukkitCore.getManager().getArcade().read(Lands.getServerType());
+        if (holder == null) {
+            sender.send("§cNenhum arcade carregado neste servidor.");
+            return;
+        }
+        new ArcadeInfoMenu(context.getPlayer(), holder, null).handle();
     }
 
     @Command(name = "salacustom", rank = RankType.ADMIN)
     public void customRoom(BukkitCommandContext context) {
-        new CustomArcadeMenu(context.getPlayer(), null).handle();
+        new CustomArcadeMenu(context.getPlayer()).handle();
     }
 
     @Command(name = "arcadedev", aliases = {"acd"}, rank = RankType.ADMIN)

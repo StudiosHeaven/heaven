@@ -525,6 +525,7 @@ public abstract class Arcade extends ArcadeHolder {
 
         if (hasKiller) {
             Account account = killer.getAccount();
+            BedMember killerMember = killer.getMember();
 
             killer.setCombat(null);
             killer.setKills();
@@ -560,24 +561,40 @@ public abstract class Arcade extends ArcadeHolder {
                     target.sendMessage("§a+" + emerald + " Esmeraldas!");
             }
 
-            if (finalKill) {
-                BedMember member = killer.getMember();
+            int killCoins = Lands.RANDOM.ints(8, 18).findFirst().orElse(10);
+            int killXp = Lands.RANDOM.ints(4, 9).findFirst().orElse(5);
 
+            if (finalKill) {
                 int xp = Lands.RANDOM.ints(7, 15).findFirst().orElse(7) * 2;
+                int finalCoins = killCoins + 20;
 
                 if (arena.isType(Type.CASUAL))
-                    member.addLevelXp(xp);
+                    killerMember.addLevelXp(xp);
                 else
-                    member.addEloXp(xp);
+                    killerMember.addEloXp(xp);
 
-                killer.setXpGain(xp);
+                killerMember.addCoins(finalCoins);
+                killer.setXpGain(killer.getXpGain() + xp);
                 killer.setFinalKill();
 
-                arena.verifyTop(TopType.FINAL_KILL, killer.getAccount().getId(), context.getFinalKill());
+                arena.verifyTop(TopType.FINAL_KILL, killer.getAccount().getId(), killer.getContext().getFinalKill());
 
-                account.send("§b+" + xp + " XP §7(Kill Final)");
+                account.sound(Sound.LEVEL_UP);
+                account.title("§6§lKILL FINAL", "§e+" + finalCoins + " coins §b+" + xp + " XP", 30, 10);
+                account.send("§aVocê eliminou " + user.getAccount().getNickname() + " §7(Kill Final)", "§b+" + xp + " XP §6+" + finalCoins + " Coins");
+            } else {
+                if (arena.isType(Type.CASUAL))
+                    killerMember.addLevelXp(killXp);
+                else
+                    killerMember.addEloXp(killXp);
+                killerMember.addCoins(killCoins);
+                killer.setXpGain(killer.getXpGain() + killXp);
+
+                account.sound(Sound.ORB_PICKUP);
+                account.send("§aVocê abateu " + user.getAccount().getNickname() + ".", "§b+" + killXp + " XP §6+" + killCoins + " Coins");
             }
 
+            killerMember.updateStats(killerMember.getStats(arena.getArcade().getCategory(), arena.getType()));
             updateSidebar(killer);
         }
 
@@ -670,6 +687,7 @@ public abstract class Arcade extends ArcadeHolder {
                 BedStats stats = member.getStats(arena.getArcade().getCategory(), arena.getType());
 
                 int gainXp = Lands.RANDOM.ints(40, 140).findFirst().orElse(35);
+                int gainCoins = Lands.RANDOM.ints(60, 140).findFirst().orElse(60);
 
                 stats.setWins();
                 stats.setWinStreak();
@@ -678,11 +696,13 @@ public abstract class Arcade extends ArcadeHolder {
                     member.addEloXp(gainXp);
                 else
                     member.addLevelXp(gainXp);
+                member.addCoins(gainCoins);
 
                 member.updateStats(stats);
 
                 user.setXpGain(user.getXpGain() + gainXp);
-                user.getAccount().send("§b+" + gainXp + " XP");
+                user.getAccount().send("§a§lVITÓRIA!", "§b+" + gainXp + " XP §6+" + gainCoins + " Coins");
+                user.getAccount().sound(Sound.LEVEL_UP);
             }
         }
 
@@ -696,30 +716,34 @@ public abstract class Arcade extends ArcadeHolder {
                     BedMember member = user.getMember();
 
                     Arena arena = user.getArena();
+                    BedStats stats = member.getStats(arena.getArcade().getCategory(), arena.getType());
 
-                    int lostXp = Lands.RANDOM.ints(30, 45).findFirst().orElse(25);
+                    int lostXp = Lands.RANDOM.ints(15, 35).findFirst().orElse(20);
+                    int consolationCoins = Lands.RANDOM.ints(10, 30).findFirst().orElse(10);
 
-                    handleDefeatStats(user);
+                    stats.setDefeats();
+                    stats.setWinStreak(0);
+                    member.updateStats(stats);
 
                     if (arena.isType(Type.COMPETITIVE))
                         member.removeEloXp(lostXp);
                     else
                         member.removeLevelXp(lostXp);
+                    member.addCoins(consolationCoins);
 
+                    user.getAccount().send("§c§lDERROTA", "§c-" + lostXp + " XP §6+" + consolationCoins + " Coins (participação)");
                 }
             }
         }
     }
 
     public void handleDefeatStats(User user) {
+        if (user == null) return;
         BedMember member = user.getMember();
 
         Arena arena = user.getArena();
-
+        if (arena == null) return;
         BedStats stats = member.getStats(arena.getArcade().getCategory(), arena.getType());
-
-        int lostXp = Lands.RANDOM.ints(30, 45).findFirst().orElse(25);
-
         stats.setDefeats();
         stats.setWinStreak(0);
 

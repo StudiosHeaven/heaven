@@ -73,6 +73,10 @@ public class ArcadeManager {
         return arcades.stream().filter(game -> game.isCategory(category)).findFirst().orElse(null);
     }
 
+    public ArcadeHolder read(com.minecraft.lands.core.server.type.ServerType type) {
+        return arcades.stream().filter(game -> game.getCategory() != null && game.getCategory().getServer() == type).findFirst().orElse(null);
+    }
+
     public ArcadeHolder getGame(String name) {
         return arcades.stream().filter(game -> game.getName().equalsIgnoreCase(name)).findFirst().orElse(null);
     }

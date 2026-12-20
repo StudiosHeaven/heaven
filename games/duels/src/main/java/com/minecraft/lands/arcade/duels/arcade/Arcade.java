@@ -423,6 +423,16 @@ public abstract class Arcade extends ArcadeHolder {
             killer.setKills(killer.getKills() + 1);
 
             killer.setCombat(null);
+
+            int killXp = Lands.RANDOM.ints(8, 16).findFirst().orElse(10);
+            int killCoins = Lands.RANDOM.ints(15, 35).findFirst().orElse(20);
+            DuelMember killerMember = killer.getMember();
+            killerMember.addEloXp(killXp);
+            killerMember.addCoins(killCoins);
+            killerMember.updateStats(killerMember.getStats(getCategory()));
+            killer.setGainXp(killer.getGainXp() + killXp);
+            killer.getAccount().sound(Sound.ORB_PICKUP);
+            killer.getAccount().send("§aVocê abateu " + user.getAccount().getNickname() + "§a. §b+" + killXp + " XP §6+" + killCoins + " Coins");
         }
 
         if (arena.isSlot(Slot.SOLO)) {
@@ -550,15 +560,19 @@ public abstract class Arcade extends ArcadeHolder {
 
             ArcadeStats stats = member.getStats(getCategory());
 
-            int gainXp = Lands.RANDOM.ints(9, 18).findFirst().orElse(9);
+            int gainXp = Lands.RANDOM.ints(20, 35).findFirst().orElse(25);
+            int winCoins = Lands.RANDOM.ints(60, 120).findFirst().orElse(80);
 
             stats.setWins();
 
             member.addEloXp(gainXp);
+            member.addCoins(winCoins);
             member.updateStats(stats);
 
             user.setGainXp(user.getGainXp() + gainXp);
-            user.getAccount().send("§b+" + gainXp + " XP");
+            user.getAccount().sound(Sound.LEVEL_UP);
+            user.getAccount().title("§6§lVITÓRIA!", "§e+" + winCoins + " coins §b+" + gainXp + " XP");
+            user.getAccount().send("§a§lVITÓRIA! §e+" + winCoins + " coins §b+" + gainXp + " XP");
         }
 
         for (TeamPreset loser : losers) {

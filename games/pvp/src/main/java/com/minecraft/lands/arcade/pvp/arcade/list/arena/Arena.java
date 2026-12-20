@@ -193,8 +193,12 @@ public class Arena extends Arcade {
 
             stats.setKills();
 
-            if (stats.getKillStreak() % 5 == 0)
-                arena.send(account.getColoredName() + "§e alcançou um streak de §6" + stats.getKillStreak() + "§e!");
+            int streak = stats.getKillStreak();
+            if (streak == 3 || streak == 5 || streak == 10 || streak == 15 || streak == 20 || streak == 30 || streak == 50) {
+                String flair = streak >= 20 ? "§c§l" : streak >= 10 ? "§6§l" : "§e";
+                arena.send("", flair + "KILLSTREAK! " + account.getColoredName() + " §eestá em §6" + streak + " kills §eseguidas!", "");
+                arena.sound(org.bukkit.Sound.LEVEL_UP);
+            }
 
             member.addEloXp(xp);
             member.addCoins(coins);
